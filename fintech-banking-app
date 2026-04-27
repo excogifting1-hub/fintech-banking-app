@@ -1,0 +1,101 @@
+banking-app/
+ ├── server/
+ └── client/
+{
+  "name": "banking-client",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "axios": "^1.6.0",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "react-router-dom": "^6.0.0"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build"
+  }
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Login from "./Login";
+import Dashboard from "./Dashboard";
+import Transfer from "./Transfer";
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Login />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/transfer" element={<Transfer />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}import { useState } from "react";
+import axios from "axios";
+
+export default function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const login = async () => {
+    const res = await axios.post("http://localhost:5000/login", {
+      email,
+      password
+    });
+    localStorage.setItem("token", res.data.token);
+    window.location = "/dashboard";
+  };
+
+  return (
+    <div style={{ textAlign: "center", marginTop: "100px" }}>
+      <h2>Bank Login</h2>
+      <input placeholder="Email" onChange={e => setEmail(e.target.value)} /><br/>
+      <input type="password" onChange={e => setPassword(e.target.value)} /><br/>
+      <button onClick={login}>Login</button>
+    </div>
+  );
+}import { useEffect, useState } from "react";
+import axios from "axios";
+}
+export default function Dashboard() {
+  const [balance, setBalance] = useState(0);
+
+  useEffect(() => {
+    axios.get("http://localhost:5000/balance", {
+      headers: { Authorization: localStorage.getItem("token") }
+    })
+    .then(res => setBalance(res.data.balance));
+  }, []);
+
+  return (
+    <div style={{ textAlign: "center" }}>
+      <h1>Dashboard</h1>
+      <h2>Balance: ${balance}</h2>
+      <a href="/transfer">Send Money</a>
+    </div>
+  );
+}import { useState } from "react";
+import axios from "axios";
+
+export default function Transfer() {
+  const [email, setEmail] = useState("");
+  const [amount, setAmount] = useState("");
+
+  const send = async () => {
+    await axios.post("http://localhost:5000/transfer",
+      { email, amount: Number(amount) },
+      { headers: { Authorization: localStorage.getItem("token") } }
+    );
+    alert("Transfer successful");
+  };
+
+  return (
+    <div style={{ textAlign: "center" }}>
+      <h2>Transfer</h2>
+      <input placeholder="Recipient Email" onChange={e => setEmail(e.target.value)} /><br/>
+      <input placeholder="Amount" onChange={e => setAmount(e.target.value)} /><br/>
+      <button onClick={send}>Send</button>
+    </div>
+  );
+}
+
